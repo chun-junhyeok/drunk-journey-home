@@ -301,7 +301,6 @@ Validation Loss : 0.362205 / 0.206252 / 43.1%
 
 학습 과정에서 일부 손실값의 증가가 발생하였으나 전체적으로 감소하는 추세를 나타냈다. 학습 손실과 검증 손실이 유사한 경향을 보였으며, 뚜렷한 과적합 현상은 관찰되지 않았다.
 
-![RNN 학습 손실 그래프](results/loss.svg)
 
 ### 9.2 기존 조건 기반 모델과 RNN 비교
 
@@ -321,7 +320,6 @@ RNN 모델의 Macro F1-score는 기존 조건 기반 모델 대비 약 2.32배 �
 
 반면 넘어짐은 발생 빈도가 낮고 확률적으로 발생하도록 구현되어 있어 RNN의 예측 성능이 기존 모델보다 낮게 나타났다.
 
-![위험 유형별 F1-score 비교](results/f1.svg)
 
 ### 9.3 실제 게임 플레이 실험
 
@@ -481,7 +479,7 @@ Vanilla RNN은 장기 의존성 및 기울기 소실 문제를 가질 수 있다
 
 ## 14. GitHub 저장소
 
-GitHub URL: [실제 GitHub 저장소 주소 입력]
+GitHub URL: https://github.com/chun-junhyeok/drunk-journey-home
 
 ## 15. 참고자료
 
