@@ -1,0 +1,10 @@
+캐릭터 자산
+- 원본: 사용자가 제공한 '취한 쿠리만쥬.jpeg'
+- 적용 파일: kurimanju.png
+- 처리: 내장 image_gen 도구로 원본을 참조하여 투명 배경의 게임용 이미지 생성
+- 원본과 완전히 동일한 픽셀을 보존하는 단순 누끼 작업은 아니며, AI가 참조하여 정리한 이미지임.
+- 단일 정면 스프라이트에 게임 코드의 회전·들썩임·충돌 색조·구토 입자·수면 표시를 적용.
+- 기존 캐릭터의 독립적인 프레임 애니메이션이나 새 표정 이미지가 생성된 것은 아님.
+
+사용한 프롬프트
+Use case: background-extraction. Edit the attached character into one clean transparent PNG game sprite. Preserve the exact recognizable character design, pose, tiny glossy black eyes, small mouth, brown chestnut-shaped top, muted green upper face gradient, cream round body, tiny arms and feet, thick black outline and hand-drawn flat-color style. Remove the white background and detached motion marks outside the silhouette only. Single full-body front-view character centered, tightly framed with 4 percent clear padding; no text, no props, no added shadows, no other characters. Actual alpha transparency outside the character. Do not redesign or change its expression.
