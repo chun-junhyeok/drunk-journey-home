@@ -1,0 +1,5 @@
+level,drunk,trials,samples,target_rms_deg,target_theory_rms_deg,actual_mean_abs_deg,actual_rms_deg,actual_p95_abs_deg
+SOBER,0,200,120000,0,0,0,0,0
+EASY,30,200,120000,15.1353,15.2071,9.74841,12.1833,24.0289
+NORMAL,60,200,120000,30.2837,30.4141,19.7024,24.6309,48.2466
+HARD,90,200,120000,45.2991,45.6212,29.8729,37.268,72.1896
