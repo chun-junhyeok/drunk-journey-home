@@ -1,0 +1,5 @@
+risk,threshold
+vomit,0.8
+wall,0.35
+fall,0.2
+manhole,0.95
