@@ -566,11 +566,11 @@ RNN은 이전 시점의 은닉 상태를 현재 시점의 연산에 활용하여
 |---|---|---|---|
 | 랜덤 미로 생성 | 안전한 귀가 경로 확보 | 달성 (100/100) | `--self-test` (9.5절) |
 | 이동 모델 | 취기가 높을수록 방향 오차 증가 | 달성 (12.2° → 24.6° → 37.3°) | `results/drift.csv` (9.4절) |
-| RNN 학습 | 검증 손실 30% 이상 감소 | 달성 (43.1%, 최저 기준 45.3%) | `results/loss.csv` (9.1절) |
+| RNN 학습 | 1 Epoch 후 대비 검증 손실 30% 이상 감소 | 달성 (43.1%, 최저 기준 45.3%) | `results/loss.csv` (9.1절) |
 | 위험 예측 성능 | Macro F1 0.5 이상 | 달성 (0.5734) | `results/metrics.csv` (9.2절) |
 | 기존 모델과 비교 | 4종 중 3종 이상 F1 향상 | 달성 (3/4, 넘어짐 제외) | `results/metrics.csv` (9.2절) |
 | 실제 게임 플레이 | AI ON/OFF 각 5회 비교 | 달성 (ON 5, OFF 5) | `results/ai_comparison.csv` (9.3절) |
-| 결과 시각화 | 그래프 3개 이상 | 달성 | `loss.svg`, `f1.svg`, `drift.svg`, `ai_comparison.svg`, `play_*.svg`, 실행 화면 6장 (9.6절) |
+| 결과 시각화 | 그래프 3개 이상, 실행 화면 3장 이상 | 달성 | `loss.svg`, `f1.svg`, `drift.svg`, `ai_comparison.svg`, `play_*.svg`, 실행 화면 6장 (9.6절) |
 
 ### 9.1 RNN 학습 손실
 
