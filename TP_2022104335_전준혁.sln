@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.7.34024.191
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "TP_2022104335_전준혁", "TP_2022104335_전준혁.vcxproj", "{B1C7C470-D861-4F49-ACB6-B8540BD46C83}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Debug|x64.ActiveCfg = Debug|x64
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Debug|x64.Build.0 = Debug|x64
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Debug|x86.ActiveCfg = Debug|Win32
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Debug|x86.Build.0 = Debug|Win32
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Release|x64.ActiveCfg = Release|x64
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Release|x64.Build.0 = Release|x64
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Release|x86.ActiveCfg = Release|Win32
+		{B1C7C470-D861-4F49-ACB6-B8540BD46C83}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {422C9120-E109-4F15-8419-B3953CE657E8}
+	EndGlobalSection
+EndGlobal
