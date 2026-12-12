@@ -16,16 +16,19 @@ RNN(Recurrent Neural Network)을 활용하여 캐릭터의 최근 상태 정보�
 
 ## 2. 개발 환경
 
-운영체제 : Windows
-프로그래밍 언어 : C++
-IDE : Visual Studio 2022
-그래픽 라이브러리 : raylib
-패키지 관리 도구 : vcpkg
-인공지능 모델 : Vanilla RNN
-데이터 저장 형식 : CSV, TXT
-결과 시각화 : SVG
-버전 관리 : GitHub
-AI 개발 보조 도구 : ChatGPT
+| 항목 | 내용 |
+|---|---|
+| 운영체제 | Windows 11 Home (64비트) |
+| 프로그래밍 언어 | C++17 (MSVC v143, `/std:c++17 /utf-8`) |
+| IDE | Visual Studio Community 2022 17.7.3 |
+| 그래픽 라이브러리 | raylib 6.2 (vcpkg `raylib:x64-windows`) |
+| 패키지 관리 도구 | vcpkg |
+| 그 외 라이브러리 | C++ 표준 라이브러리만 사용 (`<random>`, `<cmath>`, `<fstream>`, `<filesystem>` 등) |
+| 인공지능 모델 | Vanilla RNN (직접 구현) |
+| 데이터 저장 형식 | CSV, TXT |
+| 결과 시각화 | SVG (코드에서 직접 생성, 브라우저로 열람) |
+| 버전 관리 | Git·GitHub |
+| AI 개발 보조 도구 | ChatGPT (코드·문서) |
 
 RNN은 TensorFlow, PyTorch 등의 외부 딥러닝 프레임워크를 사용하지 않고 C++의 배열과 반복문을 이용하여 구현하였다.
 
@@ -61,24 +64,34 @@ vcpkg integrate install
 
 ### 3.4 프로젝트 실행
 
-1. Visual Studio 2022에서 새로운 C++ 콘솔 앱 프로젝트를 생성한다.
-2. src/main.cpp 파일의 내용을 프로젝트의 C++ 소스파일에 복사한다.
-3. 프로젝트 속성에서 C++ 언어 표준을 ISO C++17(/std:c++17)로 설정한다.
-4. 솔루션 플랫폼을 x64로 설정한다.
-5. 솔루션 구성을 Release 또는 Debug로 설정한다.
-6. Ctrl + F5를 눌러 프로그램을 실행한다.
+1. 프로젝트 루트의 TP_2022104335_전준혁.sln을 Visual Studio 2022에서 연다.
+2. 솔루션 구성을 Release, 플랫폼을 x64로 선택한다.
+3. Ctrl + Shift + B로 빌드한 뒤 Ctrl + F5로 실행한다.
+4. 빌드 후 프로젝트 루트의 run.cmd로 실행할 수도 있다.
 
-한글 주석과 문자열이 깨지는 경우 소스코드의 인코딩을 UTF-8로 설정한다.
+프로젝트는 src/TP_2022104335_전준혁.cpp를 참조한다. C++17 및 UTF-8 옵션을 설정했으며, 작업 디렉터리는 프로젝트 루트이다. assets/, data/, results/를 함께 유지한다.
 
-RNN 학습 시에는 연산 속도를 고려하여 Release / x64 환경에서 실행하는 것을 권장한다.
+명령행으로 빌드하려면 프로젝트 루트에서 "Developer Command Prompt for VS 2022"를 열고 다음을 실행한다.
 
-캐릭터 이미지 `assets/kurimanju.png`를 프로젝트 루트에 포함한다.
-프로그램의 작업 디렉터리는 `assets/`, `data/`, `results/`가 있는
-프로젝트 루트로 설정한다.
+```
+msbuild TP_2022104335_전준혁.sln /p:Configuration=Release /p:Platform=x64
+run.cmd
+```
 
-이미지를 찾지 못하거나 불러오지 못하면 기존 도형 캐릭터가 표시된다.
+### 3.5 명령행 옵션 (그래픽 창 없이 실행)
 
-### 3.5 RNN 학습 및 적용
+프로젝트 루트에서 실행한다. 결과 파일은 `data/`, `results/`에 저장된다.
+
+| 명령 | 내용 | 소요 시간 |
+|---|---|---|
+| `run.cmd --self-test` | 미로 100개의 안전 경로·맨홀 배치 검사와 RNN 학습 방향 검사 | 1초 미만 |
+| `run.cmd --drift` | 취기별 이동 방향 오차 측정 → `results/drift.csv`, `results/drift.svg` | 약 1초 |
+| `run.cmd --capture` | 자동 조작으로 실행 화면 6장을 `results/screenshots/`에 저장 (창은 숨김) | 약 3초 |
+| `run.cmd --train` | 시뮬레이션 데이터 생성 + RNN 18 Epoch 학습 + 시험 평가 | 약 35초 |
+
+`--train`은 고정 시드(2026)를 사용하므로 다시 실행해도 `data/*.csv`, `results/rnn.txt`, `loss.csv`, `metrics.csv`, `thresholds.csv`가 제출본과 바이트 단위로 같게 생성된다(동일 환경에서 확인).
+
+### 3.6 RNN 학습 및 적용 (게임 화면에서)
 
 학습된 모델이 없는 경우 다음과 같은 과정을 진행한다.
 
@@ -190,7 +203,7 @@ Space : 열쇠 삽입 시도
 
 이동 방향에 사인파를 더하면 캐릭터가 일정한 주기로 좌우로 비틀거리게 된다.
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (190행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L191)
 
 ```cpp
 p.angle = atan2f(in.y, in.x) + p.noise + p.drunk * .33f * PI_ / 180 * sinf(2 * PI_ * 1.2f * t); // 사인파 / 규칙적인 비틀거림과 난수 합성
@@ -205,12 +218,12 @@ target = { speed * cosf(p.angle),speed * sinf(p.angle) }; // 삼각함수 / 속�
 
 ### 6.2. 미분 강의 — 속도 변화로 가속도 계산
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (186행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L187)
 
 ```cpp
 Vector2 old = p.vel, target{}; // 미분 / 이전 속도 저장
 ```
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (194행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L195)
 
 ```cpp
 float a = 1 - expf(-dt / .12f); // 수치 연산 / 관성 효과
@@ -223,19 +236,19 @@ p.acc = dist(old, p.vel) / dt; // 미분 / 가속도와 정규화 속력
 
 ### 6.3. 적분 강의 — 위치와 상태 누적
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (198행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L199)
 
 ```cpp
 float speed = hypotf(p.vel.x, p.vel.y), d = p.drunk / 100, v = speed / 170; // 미분 / 가속도와 정규화 속력
 p.nausea = clip(p.nausea + (30 * d * v * v + .004f * p.acc - 3) * dt); // 적분 / 메스꺼움 변화율 누적
 p.energy = clip(p.energy + (p.run ? -3.f : p.moving ? -.5f : 4.f) * dt); // 적분 / 체력 변화
 ```
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (214행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L215)
 
 ```cpp
 Vector2 next{ p.pos.x + p.vel.x * dt,p.pos.y + p.vel.y * dt }; // 적분 / 오일러 위치 갱신
 ```
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (224행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L225)
 
 ```cpp
 p.distance += dist(p.pos, next); // 적분 / 누적 이동 거리
@@ -248,14 +261,14 @@ p.pos = next; // 적분 / 누적 이동 거리
 
 ### 6.4. 행렬 강의 — 회전 변환과 신경망 가중치
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (701행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L799)
 
 ```cpp
 Vector2 rotate(Vector2 p, float a) { // 행렬 / 2차원 회전 행렬 직접 계산
     return { p.x * cosf(a) - p.y * sinf(a),p.x * sinf(a) + p.y * cosf(a) }; // 행렬 / 2차원 회전 행렬 직접 계산
 }
 ```
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (269행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L270)
 
 ```cpp
 array<array<float, F>, N> wx{}; // 행렬·RNN / 입력 가중치 W_x (24 x 12)
@@ -273,7 +286,7 @@ RNN의 가중치도 행렬로 저장한다. `wx`는 입력 특징 12개를 은�
 
 **① Box–Muller 변환으로 정규분포 난수 생성**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (31행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L32)
 
 ```cpp
 float myGauss(mt19937& g) { // 랜덤 / Box-Muller 표준정규분포
@@ -281,7 +294,7 @@ float myGauss(mt19937& g) { // 랜덤 / Box-Muller 표준정규분포
     return sqrtf(-2 * logf(u)) * cosf(2 * PI_ * uniform(g)); // 랜덤 / Box-Muller 표준정규분포
 }
 ```
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (188행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L189)
 
 ```cpp
 float sigma = p.drunk * .45f * PI_ / 180, rho = expf(-dt / .25f); // 랜덤 / 시간 상관 가우시안 오차
@@ -294,7 +307,7 @@ p.noise = rho * p.noise + sqrtf(1 - rho * rho) * sigma * myGauss(g); // 랜덤 /
 
 **② 탐색 순서를 섞어 미로 생성**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (48행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L49)
 
 ```cpp
 void carve(Map& m, int r, int c, mt19937& g) { // 알고리즘 / 재귀 DFS 미로 생성
@@ -318,7 +331,7 @@ void carve(Map& m, int r, int c, mt19937& g) { // 알고리즘 / 재귀 DFS 미�
 
 **① 학습·검증·테스트 데이터 분리**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (511행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L523)
 
 ```cpp
 mt19937 g(2026); // 랜덤 / 실험 재현용 고정 시드
@@ -330,7 +343,7 @@ auto train = simulate(120, g, "data/train.csv"), val = simulate(30, g, "data/val
 
 **② 가중 이진 교차 엔트로피(BCE)**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (314행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L315)
 
 ```cpp
 float w = s.y[k] > .5f ? weights[k] : 1; // ML / 희소 양성 클래스의 손실 가중치 선택
@@ -344,7 +357,7 @@ grad.by[k] = dz; // 미분 / 출력 편향의 기울기
 
 **③ 기울기 클리핑과 SGD**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (337행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L338)
 
 ```cpp
 auto update = [&](float& w, float g) { // 미분·ML / 기울기 클리핑 및 SGD
@@ -358,7 +371,7 @@ auto update = [&](float& w, float g) { // 미분·ML / 기울기 클리핑 및 S
 
 **① 순전파: 현재 입력과 이전 은닉 상태 결합**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (287행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L288)
 
 ```cpp
 Label forward(const Sequence& x, Trace& h)const { // RNN / 순전파
@@ -385,7 +398,7 @@ Label forward(const Sequence& x, Trace& h)const { // RNN / 순전파
 
 **② 시간 역전파(BPTT): 과거 시점으로 오차 전달**
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (324행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L325)
 
 ```cpp
 for (int t = S - 1; t >= 0; t--) { // RNN / 시간 역전파로 공유 가중치 기울기 누적
@@ -407,7 +420,7 @@ for (int t = S - 1; t >= 0; t--) { // RNN / 시간 역전파로 공유 가중치
 
 ### 6.8. 이미지 처리 응용 — 쿠리만쥬 캐릭터 로딩
 
-제출본 소스: `src/TP_2022104335_전준혁.cpp` (668행부터)
+[실제 소스 보기](src/TP_2022104335_전준혁.cpp#L768)
 
 ```cpp
 void loadCharacter() {
@@ -415,22 +428,22 @@ void loadCharacter() {
     if (!FileExists(path)) {
         TraceLog(LOG_WARNING, "Character asset missing: %s (using fallback)", path);
         return;
-
     }
-     Image sprite = LoadImage(path);
+    Image sprite = LoadImage(path);
     if (!sprite.data) return;
-    ImageAlphaCrop(&sprite, .05f);
+    ImageAlphaCrop(&sprite, .05f); // 알파 5% 미만인 투명 여백 제거
     characterTexture = LoadTextureFromImage(sprite);
-    UnloadImage(sprite);
+    UnloadImage(sprite); // CPU 쪽 이미지 메모리는 텍스처 생성 후 해제
     characterLoaded = characterTexture.id != 0;
     if (characterLoaded) SetTextureFilter(characterTexture, TEXTURE_FILTER_BILINEAR);
-
 }
 ```
 
 `assets/kurimanju.png`를 읽고, 알파 채널을 기준으로 투명한 외곽 여백을 잘라낸 후 GPU 텍스처로 변환한다. CPU 이미지 메모리는 `UnloadImage`로 해제하고, 확대·축소 시 부드럽게 보이도록 bilinear 필터를 설정한다. `characterLoaded`로 성공 여부를 저장하며, 이미지 파일이 없으면 기존 도형 캐릭터를 사용하는 흐름이다.
 
 현재 캐릭터는 PNG 한 장을 사용한다. 표정별 이미지를 교체하는 방식이 아니라 위치·회전·색상과 별도의 상태 효과로 움직임을 표현한다. 실행 작업 디렉터리에서 `assets/kurimanju.png`를 찾을 수 있어야 한다.
+
+**캐릭터 출처:** 쿠리만쥬는 나가노(ナガノ)의 작품 「치이카와(ちいかわ)」에 등장하는 캐릭터이며, 저작권은 원작자에게 있다. 원본 이미지와 가공 과정·프롬프트는 `assets/character-source.txt`에 기록했다.
 
 ### 6.9. Git 및 바이브코딩 강의 — 소스 관리와 AI 활용
 
@@ -547,16 +560,28 @@ RNN은 이전 시점의 은닉 상태를 현재 시점의 연산에 활용하여
 
 ## 9. 실험 결과
 
+### 9.0 계획서 성공 기준 달성 여부
+
+| 평가 대상 | 성공 기준 | 결과 | 근거 |
+|---|---|---|---|
+| 랜덤 미로 생성 | 안전한 귀가 경로 확보 | 달성 (100/100) | `--self-test` (9.5절) |
+| 이동 모델 | 취기가 높을수록 방향 오차 증가 | 달성 (12.2° → 24.6° → 37.3°) | `results/drift.csv` (9.4절) |
+| RNN 학습 | 검증 손실 30% 이상 감소 | 달성 (43.1%, 최저 기준 45.3%) | `results/loss.csv` (9.1절) |
+| 위험 예측 성능 | Macro F1 0.5 이상 | 달성 (0.5734) | `results/metrics.csv` (9.2절) |
+| 기존 모델과 비교 | 4종 중 3종 이상 F1 향상 | 달성 (3/4, 넘어짐 제외) | `results/metrics.csv` (9.2절) |
+| 실제 게임 플레이 | AI ON/OFF 각 5회 비교 | 달성 (ON 5, OFF 5) | `results/ai_comparison.csv` (9.3절) |
+| 결과 시각화 | 그래프 3개 이상 | 달성 | `loss.svg`, `f1.svg`, `drift.svg`, `ai_comparison.svg`, `play_*.svg`, 실행 화면 6장 (9.6절) |
+
 ### 9.1 RNN 학습 손실
 
-RNN 모델을 총 18 Epoch 동안 학습시킨 결과는 다음과 같다.
+RNN 모델을 총 18 Epoch 동안 학습시킨 결과는 다음과 같다. 손실은 Epoch가 끝날 때마다 측정했으므로 "첫 값"은 학습 전 손실이 아니라 1 Epoch 학습 후의 값이다.
 
-평가 항목 : 초기 손실 / 최종 손실 / 감소율
+| 평가 항목 | 1 Epoch 후 | 18 Epoch 후 | 감소율 |
+|---|---:|---:|---:|
+| Train Loss | 0.364986 | 0.196079 | 46.3% |
+| Validation Loss | 0.362205 | 0.206252 | 43.1% |
 
-Train Loss : 0.364986 / 0.196079 / 46.3%
-Validation Loss : 0.362205 / 0.206252 / 43.1%
-
-17번째 Epoch에서 가장 낮은 검증 손실인 0.198038을 기록하였다.
+17번째 Epoch에서 가장 낮은 검증 손실인 0.198038을 기록하였고(1 Epoch 후 대비 45.3% 감소), 이 시점의 가중치를 `results/rnn.txt`로 저장해 게임과 시험 평가에 사용한다. 손실의 대부분은 1~2 Epoch 사이에 줄었고, 이후에는 0.19~0.27 사이에서 오르내렸다.
 
 학습 과정에서 일부 손실값의 증가가 발생하였으나 전체적으로 감소하는 추세를 나타냈다. 학습 손실과 검증 손실이 유사한 경향을 보였으며, 뚜렷한 과적합 현상은 관찰되지 않았다.
 
@@ -565,49 +590,98 @@ Validation Loss : 0.362205 / 0.206252 / 43.1%
 
 위험 예측 성능을 평가하기 위해 기존 조건 기반 예측 모델과 RNN 모델의 F1-score를 비교하였다.
 
-위험 유형 : Baseline / RNN
+시험 데이터는 5,073개 시퀀스이다. "항상 경고" 열은 모든 시퀀스를 위험으로 예측했을 때의 F1로, 학습 없이 얻을 수 있는 하한선이다(F1 = 2×양성 수 ÷ (양성 수 + 전체 수)).
 
-구토 : 0.0395 / 0.6711
-벽 충돌 : 0.2840  0.7053
-넘어짐 : 0.1149 / 0.0483
-맨홀 추락 : 0.5500 / 0.8687
-Macro F1-score : 0.2471 / 0.5734
+| 위험 유형 | 양성 비율 | 항상 경고 | Baseline | RNN |
+|---|---:|---:|---:|---:|
+| 구토 | 6.7% (338) | 0.125 | 0.0395 | **0.6711** |
+| 벽 충돌 | 46.7% (2,367) | 0.636 | 0.2840 | **0.7053** |
+| 넘어짐 | 0.9% (48) | 0.019 | **0.1149** | 0.0483 |
+| 맨홀 추락 | 1.0% (53) | 0.021 | 0.5500 | **0.8687** |
+| Macro F1 | | 0.200 | 0.2471 | **0.5734** |
 
-RNN 모델의 Macro F1-score는 기존 조건 기반 모델 대비 약 2.32배 향상되었다.
+RNN 모델의 Macro F1-score는 기존 조건 기반 모델 대비 약 2.32배 향상되었고, 구토, 벽 충돌, 맨홀 추락의 세 가지 위험에서 예측 성능이 향상되었다.
 
-특히 구토, 벽 충돌, 맨홀 추락의 세 가지 위험에서 예측 성능이 향상되었다.
+결과를 해석할 때 주의할 점은 다음과 같다.
 
-반면 넘어짐은 발생 빈도가 낮고 확률적으로 발생하도록 구현되어 있어 RNN의 예측 성능이 기존 모델보다 낮게 나타났다.
+- **벽 충돌:** 자동 시뮬레이션의 무작위 조작 때문에 시험 시퀀스의 절반 가까이가 1초 안에 벽에 부딪힌다. 그래서 "항상 경고"만으로도 F1이 0.636이며, RNN(0.705)의 실질적인 개선 폭은 이보다 작다. 임계값 0.35에서 재현율은 0.95이지만 정밀도는 0.56이라 오경보가 많다. Baseline(0.284)은 현재 순간의 거리·접근 정도만 보는 단순 규칙이라 이 하한선보다도 낮다.
+- **맨홀 추락:** 학습·검증·시험 데이터 모두 약 25%의 회차에서 캐릭터를 맨홀 옆에 두고 일부러 접근시키는 시나리오(`simulate()`의 `mode == 2`)를 사용했다. 맨홀 사건이 너무 드물어 넣은 장치이지만, 높은 F1(0.869)은 이 정형화된 접근 패턴을 잘 맞힌 결과에 가깝고 사람의 실제 플레이에서도 같은 성능이 나온다는 뜻은 아니다. 또한 검증 데이터에서 고른 임계값 0.95가 탐색 범위(0.05~0.95)의 상한이어서, 범위를 넓히면 더 좋은 값이 있을 수 있다.
+- **넘어짐:** 달리기 중 급가속 조건에서 확률적으로 발생하므로 같은 상태에서도 일어날 수도, 안 일어날 수도 있다. 시험 데이터 양성이 48개뿐이고 RNN의 F1은 0.048로 Baseline보다 낮았다.
 
 
 ### 9.3 실제 게임 플레이 실험
 
-NORMAL 난이도에서 AI 경고 기능을 활성화하여 총 5회의 플레이 실험을 진행하였다.
+2026-12-04 기준 NORMAL 완료 기록을 `summary.csv`와 각 `play_ID.csv`의 `ai_warning_enabled`로 검증했다. 처음부터 끝까지 설정을 유지한 ON/OFF 각 5회를 비교한다. 도중 전환 4회는 별도 집계하고, 중단(aborted) 1회는 비교에서 제외하되 원본에 보존했다. 완료 기록은 성공과 실패를 모두 포함하는 기준이며 현재 해당 기록은 모두 성공이다.
 
-평가 항목 : AI ON
+| 항목 | AI ON 유지 | AI OFF 유지 | 도중 전환(별도) |
+|---|---:|---:|---:|
+| 횟수 | 5 | 5 | 4 |
+| 귀가 성공률(%) | 100.00 | 100.00 | 100.00 |
+| 평균 소요 시간(초) | 83.52 | 76.58 | 56.46 |
+| 평균 이동 거리(px) | 1884.10 | 2079.82 | 1580.94 |
+| 평균 벽 충돌(회) | 25.20 | 26.80 | 16.00 |
+| 평균 구토(회) | 2.40 | 3.40 | 1.25 |
+| 평균 넘어짐(회) | 0.00 | 0.00 | 0.00 |
+| 평균 수면(회) | 0.00 | 0.20 | 0.00 |
+| 평균 열쇠 시도(회) | 2.00 | 1.40 | 2.25 |
 
-실험 횟수 : 5회
-귀가 성공률 : 100%
-평균 귀가 소요 시간 : 83.29초
-평균 이동 거리 : 1959.76px
-평균 벽 충돌 횟수 : 23.4회
-평균 구토 횟수 : 2.2회
-평균 넘어짐 횟수 : 0회
-평균 수면 횟수 : 0회
-평균 열쇠 삽입 시도 : 1.8회
-맨홀 추락률 : 0%
+계획서의 조건별 5회 목표를 충족했다. `ai_at_start`는 시작 시 설정이므로 최종 그룹은 시계열 로그로 판정했다. 원본 기록은 변경하지 않았다. 회차별 분류와 전환 시점은 `ai_session_audit.csv`에서 확인할 수 있다.
 
-AI 경고 기능을 활성화한 모든 실험에서 귀가에 성공하였다.
+두 그룹의 성공률은 같고, 시간·거리·충돌·구토 지표의 차이는 서로 다른 미로와 숙련도·실험 시점의 영향을 받는다. 무작위 배정이나 동일 지도 통제가 없어 AI 경고의 인과적 효과로 해석할 수 없다. RNN 예측 F1과 실제 플레이 성과는 별개의 평가이다.
 
-다만 현재 결과만으로 AI 경고 기능이 실제 플레이 성과를 향상시켰다고 결론 내릴 수 없다. AI OFF 조건의 추가 실험을 통해 두 조건의 귀가 성공률, 소요 시간 및 위험 발생 횟수를 비교할 예정이다.
+조건별 집계는 `results/ai_comparison.csv`와 `results/ai_comparison.svg`, 회차별 설정과 전환 시점은 `results/ai_session_audit.csv`에 있다.
+
+### 9.4 이동 모델 검증 — 취기별 방향 오차
+
+계획서의 성공 기준 "취기가 높을수록 이동 방향 오차 증가"를 확인하기 위해 `--drift` 측정을 추가했다. 벽과 맨홀이 없는 빈 지도에서 오른쪽 걷기만 계속 입력하고, 게임과 같은 `step()` 함수로 이동시킨다. 취기별로 200회 × 10초(회당 600 프레임, 첫 1초 제외)를 측정했으며 취기는 각 난이도의 시작값(EASY 30, NORMAL 60, HARD 90)과 대조군 0이다. 시드는 2027로 고정했다.
+
+- **목표 방향 오차:** 사인파와 가우시안 오차를 더한 `p.angle`과 입력 방향(0°)의 차이
+- **실제 방향 오차:** 관성을 거친 실제 속도 방향 `atan2(vy, vx)`와 입력 방향의 차이
+
+| 난이도 (취기) | 목표 방향 RMS | 이론 RMS | 실제 방향 RMS | 실제 방향 평균 \|오차\| | 실제 방향 95% 분위 |
+|---|---:|---:|---:|---:|---:|
+| 대조군 (0) | 0.00° | 0.00° | 0.00° | 0.00° | 0.00° |
+| EASY (30) | 15.14° | 15.21° | 12.18° | 9.75° | 24.03° |
+| NORMAL (60) | 30.28° | 30.41° | 24.63° | 19.70° | 48.25° |
+| HARD (90) | 45.30° | 45.62° | 37.27° | 29.87° | 72.19° |
+
+**이론값과 비교.** 가우시안 오차는 정상 상태 표준편차가 σ = 0.45 × 취기(°)가 되도록 설계했고(`rho`로 이전 오차를 섞어도 분산은 σ²로 유지), 사인파는 진폭 A = 0.33 × 취기(°)이다. 두 성분은 서로 독립이므로 목표 방향 오차의 RMS는 √(σ² + A²/2) ≈ 0.506 × 취기(°)이다. 측정값은 세 난이도 모두 이론값과 1% 이내(최대 0.7%)로 일치했다.
+
+**관성의 영향.** 실제 방향 오차는 목표 방향 오차의 약 80%로 일정하게 줄었다. 속도가 시간상수 0.12초로 목표 속도를 따라가므로(`a = 1 - exp(-dt / 0.12)`) 빠른 흔들림이 걸러지기 때문이다. 1차 저역통과 필터로 근사하면 1.2 Hz 사인파는 1/√(1 + (2π·1.2·0.12)²) ≈ 0.74배, 상관시간 0.25초의 가우시안 오차는 분산이 0.25/(0.25 + 0.12) ≈ 0.68배가 되어 전체 RMS는 약 0.81배로 예상되며, 측정값(0.80~0.82배)과 맞는다.
+
+결론적으로 방향 오차는 취기에 정비례해 증가하며(0 → 12.2° → 24.6° → 37.3°), HARD에서는 프레임의 5%가 72° 이상 빗나가 사실상 옆으로 걷는다. 그래프는 `results/drift.svg`이다.
+
+### 9.5 미로 생성 자체 검사
+
+`--self-test`는 고정 시드로 미로 100개(난이도 1~3 번갈아)를 생성해 (1) BFS 경로 존재, (2) 출발점·집이 벽과 겹치지 않음, (3) 모든 맨홀이 안전 경로의 모든 칸 중심에서 추락 판정 거리(17px) 밖에 있음을 확인하고, RNN을 한 표본으로 100회 학습시켜 출력이 정답 쪽으로 움직이는지 검사한다. 제출본에서 다음과 같이 모두 통과했다.
+
+```
+> run.cmd --self-test
+Map and RNN smoke tests passed
+```
+
+### 9.6 실행 화면
+
+아래 화면은 `run.cmd --capture`로 생성했다. 이 모드는 게임과 같은 그리기 함수(`renderScene`, `drawStreet`, `drawMenu`, `drawResult`, `keyDraw`)를 사용하고, 사람 대신 BFS 안전 경로를 따라가는 자동 조작으로 게임을 진행하며 화면을 PNG로 저장한다(플레이 기록 파일은 남기지 않음). 물리(`step`)와 RNN 예측도 실제 게임과 같다.
+
+| 시작 메뉴 | NORMAL 플레이 중 AI 벽 충돌 경고 (WALL 86%, 주황색) |
+|---|---|
+| ![menu](results/screenshots/01_menu.png) | ![play](results/screenshots/02_play_normal_ai_warning.png) |
+| **HARD: 흐림·복시·화면 회전, 구토 중** | **이동 경로 표시(P키)와 집 도착** |
+| ![hard](results/screenshots/03_play_hard_visual_fx.png) | ![path](results/screenshots/04_play_path.png) |
+| **열쇠 미니게임** | **귀가 성공 결과 화면** |
+| ![key](results/screenshots/05_key_minigame.png) | ![result](results/screenshots/06_result_clear.png) |
 
 ## 10. 프로젝트 폴더 구조
 
 ```
-drunk-journey-home/
+TP_2022104335_전준혁/
+├── TP계획서_2022104335_전준혁.pdf
 ├── README.md
+├── TP_2022104335_전준혁.sln / .vcxproj / .vcxproj.filters
+├── run.cmd
 ├── src/
-│   └── main.cpp
+│   └── TP_2022104335_전준혁.cpp
 ├── data/
 │   ├── train.csv
 │   ├── validation.csv
@@ -615,23 +689,30 @@ drunk-journey-home/
 ├── assets/
 │   ├── kurimanju.png
 │   └── character-source.txt
-└── results/
-    ├── rnn.txt
-    ├── loss.csv
-    ├── loss.svg
-    ├── metrics.csv
-    ├── f1.svg
-    ├── thresholds.csv
-    ├── summary.csv
-    ├── play_ID.csv
-    ├── play_ID_status.svg
-    ├── play_ID_path.svg
-    └── play_ID_events.svg
+├── results/
+│   ├── rnn.txt
+│   ├── loss.csv, loss.svg, loss.png
+│   ├── metrics.csv, f1.svg, f1.png
+│   ├── thresholds.csv
+│   ├── drift.csv, drift.svg, drift.png
+│   ├── summary.csv
+│   ├── ai_comparison.csv, ai_comparison.svg, ai_session_audit.csv
+│   ├── screenshots/   (실행 화면 캡처 6장)
+│   ├── play_ID.csv
+│   ├── play_ID_status.svg
+│   ├── play_ID_path.svg
+│   └── play_ID_events.svg
+├── slides/
+│   ├── 발표자료.pdf
+│   └── 발표자료.pptx
+└── video/
+    ├── 발표영상.mp4
+    └── script.txt
 ```
 
 ### 주요 파일 설명
 
-main.cpp : 게임 및 RNN 전체 소스코드
+TP_2022104335_전준혁.cpp : 게임 및 RNN 전체 소스코드
 train.csv : RNN 학습 데이터
 validation.csv : RNN 검증 데이터
 test.csv : RNN 시험 데이터
@@ -641,6 +722,11 @@ loss.svg : 학습 손실 그래프
 metrics.csv : 위험 유형별 예측 성능 평가 결과
 f1.svg : 기존 모델과 RNN의 F1-score 비교 그래프
 thresholds.csv : 위험 유형별 경고 임계값
+drift.csv / drift.svg : 취기별 이동 방향 오차 측정값과 이론값 비교
+loss.png / f1.png / drift.png : 같은 그래프의 PNG 버전 (발표자료에 사용)
+screenshots/ : `--capture`로 저장한 실행 화면 캡처
+ai_comparison.csv / ai_comparison.svg : AI 경고 ON/OFF 조건별 플레이 집계
+ai_session_audit.csv : 회차별 AI 설정과 도중 전환 시점
 summary.csv : 전체 게임 플레이 결과
 play_ID.csv : 개별 게임 플레이 기록
 kurimanju.png : 게임에서 사용하는 투명 배경 캐릭터 이미지
@@ -651,13 +737,16 @@ play_ID_events.svg : 위험 발생 관련 그래프
 
 play_ID는 각 플레이의 고유 식별자를 의미한다.
 
-최종 과제 제출용 ZIP에는 위 파일 외에 계획서 PDF, 발표자료 PDF, 발표 영상 및 발표 대본을 포함한다.
+제출용 ZIP에는 빌드 산출물(`x64/`, `.vs/`)을 포함하지 않는다.
 
 ## 11. AI 활용 내역
 
 ### 11.1 사용한 AI 도구
 
-OpenAI ChatGPT
+| 도구 | 용도 | 검증 방법 |
+|---|---|---|
+| OpenAI ChatGPT | 기획 구체화, C++·raylib 코드 생성과 수정, RNN 구현 지원, 디버깅, 결과 분석, README·발표자료 정리 | Visual Studio에서 빌드·실행, `--self-test`, 고정 시드 재학습 결과 비교, 강의자료 수식과 대조 |
+| Claude (Claude Code) | 제출 전 검토, 이동 방향 오차 측정(`--drift`)과 실행 화면 자동 캡처(`--capture`) 추가, 반복 주석 정리와 `main()`의 화면 그리기 함수 분리, 그래프 축·범례 보완, 결과 슬라이드 2장 추가, README·대본 보완 | `--drift` 측정값을 이론식과 대조(9.4절), 캡처 이미지를 직접 확인, 수정 후 재빌드하여 `--self-test` 통과와 `--train` 결과(데이터·가중치·지표 파일)가 기존과 바이트 단위로 같음을 확인 |
 
 ### 11.2 AI 활용 범위
 
@@ -710,6 +799,8 @@ RNN 성능은 실제 프로그램을 실행하여 생성된 학습 손실, Preci
 
 RNN 학습 데이터는 자동 시뮬레이션으로 생성하였으므로 실제 사용자의 조작 패턴과 차이가 발생할 수 있다.
 
+특히 무작위 조작 때문에 벽 충돌이 시험 시퀀스의 46.7%를 차지하고, 맨홀 사건은 일부러 맨홀에 접근하는 시나리오로 보충했다(9.2절). 따라서 시험 F1은 이 시뮬레이션 분포 안에서의 성능이다.
+
 향후 실제 플레이 데이터를 학습에 활용하여 모델의 일반화 성능을 개선할 수 있다.
 
 ### 12.3 RNN의 구조적 한계
@@ -734,7 +825,7 @@ Vanilla RNN은 장기 의존성 및 기울기 소실 문제를 가질 수 있다
 
 본 프로젝트에서는 소프트웨어랩 수업에서 학습한 가우시안 난수, 사인파, 미분과 적분, 행렬 연산 및 RNN 등의 개념을 하나의 게임에 통합하였다.
 
-가우시안 난수와 사인파를 활용하여 캐릭터의 불규칙한 움직임을 구현하였으며, 수치 미분과 적분을 통해 캐릭터의 위치와 상태를 계산하였다.
+가우시안 난수와 사인파를 활용하여 캐릭터의 불규칙한 움직임을 구현하였으며, 수치 미분과 적분을 통해 캐릭터의 위치와 상태를 계산하였다. 측정한 방향 오차는 취기에 비례해 커졌고(EASY 12.2°, NORMAL 24.6°, HARD 37.3°), 설계한 이론값과 1% 이내로 일치하였다.
 
 또한 C++로 RNN의 순전파 및 시간 역전파를 구현하고 자동으로 생성한 시계열 데이터를 이용하여 모델을 학습하였다.
 
@@ -759,3 +850,5 @@ GitHub URL: https://github.com/chun-junhyeok/drunk-journey-home
 - Microsoft vcpkg 공식 문서: https://learn.microsoft.com/vcpkg/
 - Visual Studio 공식 홈페이지: https://visualstudio.microsoft.com/
 - OpenAI ChatGPT: https://chatgpt.com/
+- Claude Code: https://claude.com/claude-code
+- 나가노, 「치이카와(ちいかわ)」 — 캐릭터 쿠리만쥬 원작
