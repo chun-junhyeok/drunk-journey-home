@@ -1,0 +1,3 @@
+session,level,ai_at_start,outcome,time,distance,hits,vomits,falls,sleeps,key_attempts,key_time
+1797133333416,2,1,aborted,4.55,0,0,0,0,0,0,0
+1797133664451,2,1,clear,82.6723,1815.84,21,2,0,1,1,10.7532
